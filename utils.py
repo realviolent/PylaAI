@@ -126,14 +126,14 @@ def get_brawler_list():
 
 def update_missing_brawler_ranges(brawlers):
     brawler_ranges = load_toml_as_dict("cfg/ranges.toml")
+    ranges_updated = False
     for brawler in brawlers:
         if brawler not in brawler_ranges:
             # Fetch the range from the API
             range_values = get_brawler_range(brawler)
             if range_values:
                 brawler_ranges[brawler] = range_values
-                # Save the updated ranges to the TOML file
-                save_dict_as_toml(brawler_ranges, "cfg/ranges.toml")
+                ranges_updated = True
                 print(f"Added range for brawler '{brawler}': {range_values}")
                 # Download the brawler icon
                 save_brawler_icon(brawler)
@@ -141,6 +141,10 @@ def update_missing_brawler_ranges(brawlers):
                 print(f"Could not find range for brawler '{brawler}'")
         if not os.path.exists(f"./api/assets/brawler_icons/{brawler}.png"):
             save_brawler_icon(brawler)
+
+    if ranges_updated:
+        # Save the updated ranges to the TOML file
+        save_dict_as_toml(brawler_ranges, "cfg/ranges.toml")
 
 
 def get_brawler_range(brawler_name):
