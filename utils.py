@@ -224,8 +224,9 @@ def check_version():
             print("Error, couldn't get the version, please check your internet connection or go ask for help in the discord.")
 
 async def async_notify_user(message_type=None):
-    user_id = load_toml_as_dict("cfg/general_config.toml")['discord_id']
-    user_webhook = load_toml_as_dict("cfg/general_config.toml")['personal_webhook']
+    config = load_toml_as_dict("cfg/general_config.toml")
+    user_id = config['discord_id']
+    user_webhook = config['personal_webhook']
     if not user_webhook:
         print("Couldn't notify : no webhook configured.")
         return
