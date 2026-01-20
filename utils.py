@@ -16,6 +16,7 @@ from PIL import Image
 reader = easyocr.Reader(['en'])  # Assuming English text, you can modify the list to include other languages.
 
 api_base_url = "localhost"
+session = requests.Session()
 
 def extract_text_and_positions(image_path):
     results = reader.readtext(image_path)
@@ -116,7 +117,7 @@ def get_brawler_list():
                 'pam', 'pearl', 'penny', 'piper', 'poco', 'rt', 'rico', 'rosa', 'ruffs', 'sam', 'sandy',
                 'shelly', 'spike', 'sprout', 'squeak', 'stu', 'surge', 'tara', 'tick', 'willow', 'moe', 'kenji', "juju", "shade", "ollie", "meeple", "finx", "lumi"]
     url = f'https://{api_base_url}/get_brawler_list'
-    response = requests.post(url)
+    response = session.post(url)
     if response.status_code == 201:
         data = response.json()
         return data.get('brawlers', [])
@@ -145,7 +146,7 @@ def update_missing_brawler_ranges(brawlers):
 
 def get_brawler_range(brawler_name):
     url = f'https://{api_base_url}/get_brawler_range'  # Adjust the URL if necessary
-    response = requests.post(url, json={'brawler_name': brawler_name})
+    response = session.post(url, json={'brawler_name': brawler_name})
     if response.status_code == 200:
         data = response.json()
         return data.get('range', [])
@@ -159,7 +160,7 @@ def save_brawler_icon(brawler_name):
     brawler_name_clean = brawler_name.lower().replace(' ', '').replace('-', '').replace('.', '').replace('&',
                                                                                                          '')
     brawlers_url = "https://api.brawlapi.com/v1/brawlers"
-    response = requests.get(brawlers_url)
+    response = session.get(brawlers_url)
     if response.status_code != 200:
         print(f"Failed to fetch brawlers from API: {response.status_code}")
         return
@@ -172,7 +173,7 @@ def save_brawler_icon(brawler_name):
             '&', '')
         if api_brawler_name == brawler_name_clean:
             icon_url = brawler_obj['imageUrl2']
-            img_response = requests.get(icon_url)
+            img_response = session.get(icon_url)
             if img_response.status_code == 200:
                 image = Image.open(BytesIO(img_response.content))
                 image.save(f"api/assets/brawler_icons/{brawler_name_clean}.png")
@@ -188,7 +189,7 @@ def update_icons():
     base_url = f'https://{api_base_url}/get_icon/'
     for icon_name in icons:
         icon_url = base_url + icon_name
-        response = requests.get(icon_url)
+        response = session.get(icon_url)
         if response.status_code == 200:
             with open(f'./state_finder/images_to_detect/{icon_name}', 'wb') as f:
                 f.write(response.content)
@@ -206,7 +207,7 @@ def click(x, y):
 
 def get_latest_version():
     url = f'https://{api_base_url}/check_version'
-    response = requests.get(url)
+    response = session.get(url)
     if response.status_code == 200:
         data = response.json()
         return data.get('version', '')
@@ -246,7 +247,7 @@ def get_discord_link():
     if api_base_url == "localhost":
         return "https://discord.gg/xUusk3fw4A"
     url = f'https://{api_base_url}/get_discord_link'
-    response = requests.get(url)
+    response = session.get(url)
     if response.status_code == 200:
         data = response.json()
         return data.get('link', '')
@@ -255,7 +256,7 @@ def get_discord_link():
 
 def get_online_wall_model_hash():
     url = f'https://{api_base_url}/get_wall_model_hash'
-    response = requests.get(url)
+    response = session.get(url)
     if response.status_code == 200:
         data = response.json()
         return data.get('hash', '')
@@ -284,7 +285,7 @@ def current_wall_model_is_latest() -> bool:
 def get_latest_wall_model_file():
     #download the new model to replace the current file and also updates the tile list
     url = f'https://{api_base_url}/get_wall_model_file'
-    response = requests.get(url)
+    response = session.get(url)
     if response.status_code == 200:
         with open("./models/tileDetector.onnx", "wb") as file:
             file.write(response.content)
@@ -294,7 +295,7 @@ def get_latest_wall_model_file():
 
 def get_latest_wall_model_classes():
     url = f'https://{api_base_url}/get_wall_model_classes'
-    response = requests.get(url)
+    response = session.get(url)
     if response.status_code == 200:
         data = response.json()
         return data.get('classes', [])
