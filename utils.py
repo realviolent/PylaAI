@@ -2,6 +2,7 @@ import hashlib
 import os
 from io import BytesIO
 import ctypes
+from functools import lru_cache
 
 import aiohttp
 import requests
@@ -88,6 +89,7 @@ def find_template_center(main_img, template):
         return False
 
 
+@lru_cache(maxsize=None)
 def load_toml_as_dict(file_path):
     if os.path.exists(file_path):
         with open(file_path, 'r') as f:
@@ -99,11 +101,13 @@ def load_toml_as_dict(file_path):
 def save_dict_as_toml(data, file_path):
     with open(file_path, 'w') as f:
         toml.dump(data, f)
+    load_toml_as_dict.cache_clear()
 
 
 def update_toml_file(path, new_data):
     with open(path, 'w') as file:
         toml.dump(new_data, file)
+    load_toml_as_dict.cache_clear()
 
 
 def get_brawler_list():
