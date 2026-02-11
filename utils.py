@@ -2,6 +2,7 @@ import hashlib
 import os
 from io import BytesIO
 import ctypes
+import time
 
 import aiohttp
 import requests
@@ -50,6 +51,7 @@ class ScreenshotTaker:
             image = Image.fromarray(image)
 
         while image is None:
+            time.sleep(0.001)
             image = self.camera.grab()
             if image is not None:
                 image = Image.fromarray(image)
